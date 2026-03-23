@@ -1,0 +1,70 @@
+{#
+    DSGVO-konformes YouTube-Element für Contao 5.x
+    -----------------------------------------------
+    Strategie: Das <template>-Element ist im Browser inert –
+    enthaltene Iframes laden KEINE Ressourcen (kein Request an YouTube/Google),
+    bis der Inhalt per JavaScript in den aktiven DOM übertragen wird.
+
+    Einwilligung wird in localStorage gespeichert (Schlüssel: yt_consent).
+    Einmal akzeptiert → alle YouTube-Videos auf der Website werden entsperrt.
+
+    Datenschutz-URL anpassen:
+    Im äußeren Seiten-Template (z. B. fe_page.html.twig) setzen:
+        {% set privacy_url = '/ihre-datenschutzseite' %}
+    Oder den Default-Wert '/datenschutz' direkt hier ändern.
+
+    Einwilligung widerrufen – beliebig auf der Datenschutzseite platzieren:
+        <button data-yt-revoke type="button">YouTube-Einwilligung widerrufen</button>
+#}
+{% extends '@Contao/content_element/youtube.html.twig' %}
+
+{% block content %}
+    {# Im Contao-Backend-Editor normales Rendering beibehalten #}
+    {% if as_editor_view %}
+        {{ parent() }}
+    {% else %}
+
+        {# Assets einmalig pro Seite ausgeben (Contao-Deduplication) #}
+        {% add 'yt_consent_css' to stylesheets %}
+            <link rel="stylesheet" href="{{ asset('css/youtube-consent.css') }}">
+        {% endadd %}
+
+        {% add 'yt_consent_js' to body %}
+            <script src="{{ asset('js/youtube-consent.js') }}" defer></script>
+        {% endadd %}
+
+        <div class="yt-consent" data-privacy-url="{{ privacy_url|default('/datenschutz') }}">
+
+            {#
+                <template> ist inert: Der Browser parst den Inhalt,
+                lädt aber KEINE Ressourcen (keine HTTP-Anfragen an YouTube/Google).
+
+                {{ parent() }} rendert den content-Block aus _video.html.twig:
+                - Ohne splash_image: <figure> + <iframe>  (Normalfall)
+                - Mit splash_image:  <figure> + Contaos <button data-splash-screen>
+                  → wird vom JS automatisch aktiviert, kein zweiter Klick nötig.
+            #}
+            <template class="yt-iframe">
+                {{- parent() -}}
+            </template>
+
+            <div class="yt-consent__overlay">
+                <div class="yt-consent__box">
+                    <p class="yt-consent__text">
+                        Dieses Video wird von YouTube bereitgestellt. Beim Abspielen
+                        werden Daten an Google übertragen.
+                    </p>
+                    <button class="yt-consent__btn" type="button">
+                        ▶ Video laden &amp; Cookies akzeptieren
+                    </button>
+                    <a class="yt-consent__privacy"
+                       href="{{ privacy_url|default('/datenschutz') }}">
+                        Datenschutzerklärung
+                    </a>
+                </div>
+            </div>
+
+        </div>
+
+    {% endif %}
+{% endblock %}

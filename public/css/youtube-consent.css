@@ -1,0 +1,115 @@
+/* ==========================================================
+   YouTube DSGVO Consent-Overlay
+   Contao 5.x – keine externen Abhängigkeiten
+   ========================================================== */
+
+/* Wrapper: 16:9-Platzhalter, solange kein Iframe geladen ist */
+.yt-consent {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background-color: #111;
+    overflow: hidden;
+}
+
+/* Fallback für ältere Browser ohne aspect-ratio-Support */
+@supports not (aspect-ratio: 16 / 9) {
+    .yt-consent::before {
+        content: '';
+        display: block;
+        padding-top: 56.25%; /* 9 / 16 */
+    }
+}
+
+/* ---- Overlay -------------------------------------------- */
+.yt-consent__overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(0, 0, 0, 0.80);
+    z-index: 10;
+    transition: opacity 0.3s ease;
+}
+
+.yt-consent__overlay--hidden {
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* ---- Inhaltsbox ----------------------------------------- */
+.yt-consent__box {
+    max-width: 400px;
+    padding: 1.5rem 2rem;
+    text-align: center;
+    font-family: inherit;
+}
+
+.yt-consent__text {
+    font-size: 0.875rem;
+    line-height: 1.65;
+    color: #ccc;
+    margin: 0 0 1.25rem;
+}
+
+/* ---- Schaltfläche --------------------------------------- */
+.yt-consent__btn {
+    display: inline-block;
+    padding: 0.65rem 1.5rem;
+    background-color: #cc0000;
+    color: #fff;
+    border: none;
+    border-radius: 3px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+    margin-bottom: 0.75rem;
+}
+
+.yt-consent__btn:hover,
+.yt-consent__btn:focus-visible {
+    background-color: #e60000;
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+}
+
+/* ---- Datenschutz-Link ----------------------------------- */
+.yt-consent__privacy {
+    display: block;
+    font-size: 0.75rem;
+    color: #888;
+    text-decoration: underline;
+}
+
+.yt-consent__privacy:hover {
+    color: #bbb;
+}
+
+/* ---- Geladener Iframe füllt den Wrapper aus ------------- */
+.yt-consent > figure {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+}
+
+.yt-consent > figure iframe {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: none;
+}
+
+/* ---- Einwilligung widerrufen (z. B. auf Datenschutzseite) ---
+   Verwendung: <button data-yt-revoke type="button">Einwilligung widerrufen</button>
+   -------------------------------------------------------------- */
+[data-yt-revoke] {
+    cursor: pointer;
+    font-size: 0.85rem;
+    color: currentColor;
+    text-decoration: underline;
+    background: none;
+    border: none;
+    padding: 0;
+}
